@@ -1,0 +1,68 @@
+services:
+
+  # ──────────────────────────────────────────────
+  # n8n — рушій автоматизації для RDX Gym Bot
+  # Telegram Trigger → Ollama → Telegram
+  # ──────────────────────────────────────────────
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: rdx_n8n
+    restart: always
+    ports:
+      - "5680:5678"           # порт 5680 — не конфліктує з fitness_n8n (5679)
+    environment:
+      # --- базові налаштування ---
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=${WEBHOOK_URL}
+
+      # --- авторизація ---
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_ADMIN_PASSWORD:-admin123}
+
+      # --- AI та community nodes ---
+      - N8N_AI_ENABLED=true
+      - N8N_COMMUNITY_PACKAGES_ENABLED=true
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+
+      # --- таймаути для локального LLM (Ollama CPU може бути повільним) ---
+      - EXECUTIONS_TIMEOUT=600
+      - EXECUTIONS_TIMEOUT_MAX=600
+
+      # --- часовий пояс ---
+      - GENERIC_TIMEZONE=Europe/Kyiv
+      - TZ=Europe/Kyiv
+
+      # --- токени (з .env файлу) ---
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+      - ./workflow:/data/workflow
+    networks:
+      - rdx_network
+    depends_on:
+      - ollama
+
+  # ──────────────────────────────────────────────
+  # Ollama — локальний LLM сервер
+  # n8n звертається як http://ollama:11434
+  # Моделі зберігаються на D:/ollama_data
+  # (спільний volume з fitness-bot — моделі не дублюються)
+  # ──────────────────────────────────────────────
+  ollama:
+    image: ollama/ollama
+    container_name: rdx_ollama
+    restart: always
+    ports:
+      - "11435:11434"         # порт 11435 — не конфліктує з fitness_ollama (11434)
+    volumes:
+      - D:/ollama_data:/root/.ollama   # той самий диск що і у fitness-bot
+    networks:
+      - rdx_network
+
+networks:
+  rdx_network:
+    driver: bridge
