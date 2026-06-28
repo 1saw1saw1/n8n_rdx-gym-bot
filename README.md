@@ -13,9 +13,27 @@
 
 A Telegram bot for **RDX Gym** fitness club that answers client questions about pricing, schedules, and services — in Ukrainian. Unlike a generic chatbot, this bot was **fine-tuned on real gym data**, so it gives precise, brand-specific answers.
 
-**Live example:**
-> User: "Скільки коштує абонемент на бокс?"
-> Bot: "Бокс: абонемент 1 місяць — 2 490 грн, безлімітний — 4 990 грн, фіт-абонемент + бокс — 3 990 грн."
+**Live examples (real responses from the bot):**
+
+> 👤 User: "Це зал RDX, я правильно попав?"
+>
+> 🤖 Bot: "Сьогодні — вихідний. Розкладу працює завтра. Відвідини безкоштовно! 🙏"
+> *(автоматично відправлено через n8n)*
+
+> 👤 User: "Чим займається зал?"
+>
+> 🤖 Bot: "Так, ви точно в RDX Gym! Чітко підберемо абонемент та почнеш тренуватись! Чим саме ви цікавились?"
+> *(автоматично відправлено через n8n)*
+
+> 👤 User: *(повідомлення надійшло поки Ollama недоступна)*
+>
+> 🤖 Bot: "Вибачте, сталася помилка. Зверніться до адміністратора клубу 🙏"
+
+> ⚠️ **Note:** These are first-generation examples from a model trained on only 26 Q&A pairs. Responses are not perfect — the model sometimes hallucinates or gives slightly off-topic answers. **This is expected and easily fixed** by:
+> - Adding more Q&A pairs to `dataset/train.jsonl` (50–200 pairs recommended)
+> - Refining the `SYSTEM` prompt in `Modelfile`
+> - Re-running fine-tuning (takes ~30 min on free GPU)
+> - Adjusting `temperature` in `Modelfile` (lower = more predictable answers)
 
 ---
 
